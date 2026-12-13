@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Socket.IO Playground</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="//code.jquery.com/jquery-2.1.4.min.js"></script>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            var socket = io.connect();
+
+            function addLog(message) {
+                $('#log .empty-state').remove();
+                $('#log').prepend($('<li>').text(message));
+            }
+
+            socket.on('connect', function() {
+                $('#connection-status')
+                    .removeClass('offline')
+                    .addClass('online')
+                    .text('Connected');
+                socket.emit('my_event', {data: 'I\'m connected!'});
+            });
+            socket.on('disconnect', function(reason) {
+                $('#connection-status')
+                    .removeClass('online')
+                    .addClass('offline')
+                    .text('Disconnected');
+                addLog('Disconnected: ' + reason);
+            });
+            socket.on('my_response', function(msg) {
+                addLog(msg.data);
+            });
+
+            $('form#emit').submit(function(event) {
+                socket.emit('my_event', {data: $('#emit_data').val()});
+                return false;
+            });
+            $('form#broadcast').submit(function(event) {
+                socket.emit('my_broadcast_event', {data: $('#broadcast_data').val()});
+                return false;
+            });
+            $('form#join').submit(function(event) {
+                socket.emit('join', {room: $('#join_room').val()});
+                return false;
+            });
+            $('form#leave').submit(function(event) {
+                socket.emit('leave', {room: $('#leave_room').val()});
+                return false;
+            });
+            $('form#send_room').submit(function(event) {
+                socket.emit('my_room_event', {
+                    room: $('#room_name').val(),
+                    data: $('#room_data').val()
+                });
+                return false;
+            });
+            $('form#close').submit(function(event) {
+                socket.emit('close room', {room: $('#close_room').val()});
+                return false;
+            });
+            $('form#disconnect').submit(function(event) {
+                socket.emit('disconnect request');
+                return false;
+            });
+        });
+    </script>
+</head>
+<body>
+    <main class="page">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">REAL-TIME DEMO</p>
+                <h1>Socket.IO Playground</h1>
+                <p class="subtitle">Send messages, explore rooms, and watch events arrive live.</p>
+            </div>
+            <div id="connection-status" class="status offline" role="status">Connecting…</div>
+        </header>
+
+        <div class="workspace">
+            <section class="panel" aria-labelledby="messages-heading">
+                <div class="panel-heading">
+                    <span class="section-number">01</span>
+                    <div>
+                        <h2 id="messages-heading">Messages</h2>
+                        <p>Send to yourself or broadcast to every connected client.</p>
+                    </div>
+                </div>
+                <form id="emit" method="POST" action="#">
+                    <label for="emit_data">Private echo</label>
+                    <div class="input-row">
+                        <input type="text" name="emit_data" id="emit_data" placeholder="Type a message" required>
+                        <button type="submit">Echo</button>
+                    </div>
+                </form>
+                <form id="broadcast" method="POST" action="#">
+                    <label for="broadcast_data">Broadcast message</label>
+                    <div class="input-row">
+                        <input type="text" name="broadcast_data" id="broadcast_data" placeholder="Message for everyone" required>
+                        <button type="submit">Broadcast</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel" aria-labelledby="rooms-heading">
+                <div class="panel-heading">
+                    <span class="section-number">02</span>
+                    <div>
+                        <h2 id="rooms-heading">Rooms</h2>
+                        <p>Join a room, exchange a message, or close it.</p>
+                    </div>
+                </div>
+                <div class="room-actions">
+                    <form id="join" method="POST" action="#">
+                        <label for="join_room">Join room</label>
+                        <div class="input-row">
+                            <input type="text" name="join_room" id="join_room" placeholder="Room name" required>
+                            <button type="submit" class="button-secondary">Join</button>
+                        </div>
+                    </form>
+                    <form id="leave" method="POST" action="#">
+                        <label for="leave_room">Leave room</label>
+                        <div class="input-row">
+                            <input type="text" name="leave_room" id="leave_room" placeholder="Room name" required>
+                            <button type="submit" class="button-secondary">Leave</button>
+                        </div>
+                    </form>
+                    <form id="send_room" method="POST" action="#">
+                        <label for="room_name">Send to room</label>
+                        <input type="text" name="room_name" id="room_name" placeholder="Room name" required>
+                        <div class="input-row">
+                            <input type="text" name="room_data" id="room_data" placeholder="Your message" required>
+                            <button type="submit">Send</button>
+                        </div>
+                    </form>
+                    <form id="close" method="POST" action="#">
+                        <label for="close_room">Close room</label>
+                        <div class="input-row">
+                            <input type="text" name="close_room" id="close_room" placeholder="Room name" required>
+                            <button type="submit" class="button-secondary">Close</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="panel activity-panel" aria-labelledby="activity-heading">
+                <div class="panel-heading">
+                    <span class="section-number">03</span>
+                    <div>
+                        <h2 id="activity-heading">Live activity</h2>
+                        <p>Server responses and connection events appear here.</p>
+                    </div>
+                </div>
+                <ul id="log" class="event-log" aria-live="polite">
+                    <li class="empty-state">Waiting for events…</li>
+                </ul>
+                <form id="disconnect" method="POST" action="#">
+                    <button type="submit" class="button-danger">Disconnect</button>
+                </form>
+            </section>
+        </div>
+        <footer>Built with Python Socket.IO</footer>
+    </main>
+</body>
+</html>
