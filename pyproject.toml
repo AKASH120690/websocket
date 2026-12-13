@@ -68,5 +68,6 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 
 [tool.vercel]
-entrypoint = "python-socketio-main.pyproject.toml:app"
+entrypoint = "examples.server.asgi.app:app"
+
 
