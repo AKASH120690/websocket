@@ -92,6 +92,18 @@ async def test_connect(sid, environ):
 def test_disconnect(sid, reason):
     print('Client disconnected, reason:', reason)
 
+    from fastapi import FastAPI
+ 
+app = FastAPI()
+ 
+@app.get("/")
+def home():
+    return {"message": "Hello from Python on Vercel"}
+ 
+@app.get("/api/items/{item_id}")
+def read_item(item_id: int):
+    return {"item_id": item_id}
+
 
 if __name__ == '__main__':
     if instrument:
