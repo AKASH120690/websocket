@@ -21,6 +21,12 @@ dependencies = [
 [project.readme]
 file = "README.md"
 content-type = "text/markdown"
+dependencies = [
+    "bidict>=0.21.0",
+    "python-engineio>=4.11.0",
+    "fastapi",
+    "uvicorn",
+]
 
 [project.urls]
 Homepage = "https://code.miguelgrinberg.com/miguelgrinberg/python-socketio"
