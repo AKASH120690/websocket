@@ -104,7 +104,6 @@ def home():
 def read_item(item_id: int):
     return {"item_id": item_id}
 
-
 if __name__ == '__main__':
     if instrument:
         print('The server is instrumented for remote administration.')

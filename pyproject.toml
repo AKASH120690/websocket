@@ -21,12 +21,6 @@ dependencies = [
 [project.readme]
 file = "README.md"
 content-type = "text/markdown"
-dependencies = [
-    "bidict>=0.21.0",
-    "python-engineio>=4.11.0",
-    "fastapi",
-    "uvicorn",
-]
 
 [project.urls]
 Homepage = "https://code.miguelgrinberg.com/miguelgrinberg/python-socketio"
@@ -51,6 +45,10 @@ docs = [
     "sphinx",
     "furo",
 ]
+web = [
+    "fastapi",
+    "uvicorn",
+]
 
 [tool.setuptools]
 zip-safe = false
@@ -64,16 +62,13 @@ where = [
     "src",
 ]
 namespaces = false
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "session"
 
 [tool.vercel]
 entrypoint = "app:app"
 
 
-[build-system]
-requires = ["setuptools>=61.2"]
-build-backend = "setuptools.build_meta"
+[tool.vercel]
+entrypoint = "examples.server.asgi.app:app"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
