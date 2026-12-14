@@ -63,13 +63,12 @@ where = [
 ]
 namespaces = false
 
-[tool.vercel]
-entrypoint = "app:app"
 
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
 
 [tool.vercel]
 entrypoint = "examples.server.asgi.app:app"
-
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
